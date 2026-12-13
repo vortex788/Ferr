@@ -264,7 +264,9 @@ function skeletonDefs() {
   }
   for (const k in defs) defs[k].id = k;
   for (const sub of defs.thorax.subs) defs[sub.id] = sub;
-  for (const sub of defs.thorax.subs) joints.push({ a: 'thorax', b: sub.id, type: 'lock', pivot: (() => { const c = new THREE.Vector3(); sub.tubes[0].center(0, c); return c; })() });
+  // Breakable ribs are separate bodies welded to the thorax at their vertebral end; after a fracture the weld
+  // follows whichever fragment still contains the pivot, and the other piece falls free.
+  for (const sub of defs.thorax.subs) { sub.isRib = true; const c = new THREE.Vector3(); sub.tubes[0].center(0.02, c); joints.push({ a: 'thorax', b: sub.id, type: 'lock', pivot: c }); }
   const STR = { humerus: [3.2, 0.26], forearm: [2.4, 0.24], femur: [5.5, 0.28], shin: [4.6, 0.27], rib: [1.0, 0.32] };
   for (const k in defs) { const key = Object.keys(STR).find((p) => k.startsWith(p)); if (key) { defs[k].breakE = STR[key][0]; defs[k].bendAng = STR[key][1]; } }
   SKEL_CACHE = { defs, joints };
